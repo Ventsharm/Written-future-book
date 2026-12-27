@@ -1,1 +1,188 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f2ed"><title>Written in Her Veins | Free Preview</title><style>*{box-sizing:border-box}body{margin:0;background:#f7f2ed;color:#432d26;font-family:Georgia,serif}header{padding:25px 16px;text-align:center;background:linear-gradient(110deg,#eee2d5,#fffaf5)}h1{font-size:clamp(25px,5vw,42px);font-weight:normal;margin:0 0 8px}header p{margin:0;color:#745a4c}.wrap{max-width:850px;margin:25px auto;padding:0 14px}.panel{background:#fff;border:1px solid #e8dcd0;border-radius:20px;padding:20px;box-shadow:0 8px 30px #54351d0b}.note{font:14px/1.6 system-ui,sans-serif;background:#fbf3e9;padding:12px 15px;border-radius:12px;margin-bottom:16px}.page{display:flex;align-items:center;justify-content:center;min-height:280px;background:#f2efeb;border-radius:12px;overflow:hidden}.page canvas{display:block;max-width:100%;height:auto;box-shadow:0 2px 14px #0002}.loading{font:15px system-ui,sans-serif;padding:35px;text-align:center}.controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;max-width:520px;margin:22px auto 8px}.controls button{width:100%;min-width:0;min-height:48px;padding:12px 10px;white-space:nowrap}.controls button:disabled{opacity:.35}.count{display:block;text-align:center;margin:18px auto 0;font:14px system-ui,sans-serif;color:#6b554a}button,.btn{background:#684b3c;color:white;border:0;border-radius:25px;padding:12px 20px;font:600 14px system-ui,sans-serif;text-decoration:none;cursor:pointer}button:disabled{opacity:.35;cursor:default}.end{text-align:center;padding:22px 8px}.end h2{font-weight:normal}.end p{font:15px/1.6 system-ui,sans-serif}.end .btn{display:inline-block;margin:8px}.hide{display:none}footer{text-align:center;padding:24px;font:13px system-ui,sans-serif;color:#85766e}</style></head><body><header><h1>Written in Her Veins</h1><p>By Pollyanna Bruce · Free book preview</p></header><main class="wrap"><div class="panel"><div class="note" id="notice">Read the first 39 pages of the 381-page revised and expanded edition. Use the buttons below to turn pages. The rest of the book is available in the full edition.</div><div id="page" class="page"><div class="loading" id="status">Loading preview…</div><canvas id="canvas" aria-label="Book preview page"></canvas></div><div id="counter" class="count" aria-live="polite">Page 1</div><nav class="controls" aria-label="Book page navigation"><button id="prev" disabled>← Previous</button><button id="next" disabled>Next →</button></nav><section id="end" class="end hide"><h2>You've reached the end of the free preview</h2><p>Enjoyed the sample? Download the preview PDF below, or get the complete book from Amazon.</p><a class="btn" href="sample.pdf" download="Written-Future-Free-Preview.pdf">↓ Download preview PDF</a><p style="font-size:12px">Only the preview is downloadable here — not the complete book.</p></section></div></main><footer>©️ 2026 Ventsharm</footer><script type="module">import * as pdfjsLib from 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs';pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';const prev=document.getElementById('prev'),next=document.getElementById('next'),counter=document.getElementById('counter'),canvas=document.getElementById('canvas'),status=document.getElementById('status'),end=document.getElementById('end'),notice=document.getElementById('notice');let pdf=null,n=1,busy=false;async function render(){if(busy||!pdf)return;busy=true;prev.disabled=true;next.disabled=true;status.textContent='Loading page…';status.style.display='block';try{let page=await pdf.getPage(n),base=page.getViewport({scale:1}),scale=Math.min(2,Math.max(.5,(document.getElementById('page').clientWidth-20)/base.width)),view=page.getViewport({scale});const ctx=canvas.getContext('2d');canvas.width=Math.round(view.width*devicePixelRatio);canvas.height=Math.round(view.height*devicePixelRatio);canvas.style.width=view.width+'px';canvas.style.height=view.height+'px';await page.render({canvasContext:ctx,viewport:view,transform:[devicePixelRatio,0,0,devicePixelRatio,0,0]}).promise;counter.textContent=`Page ${n} of ${pdf.numPages}`;end.classList.toggle('hide',n!==pdf.numPages);prev.disabled=n===1;next.disabled=n===pdf.numPages;status.style.display='none'}catch(e){status.textContent='Could not display this page.'}busy=false}prev.onclick=()=>{if(n>1){n--;render()}};next.onclick=()=>{if(pdf&&n<pdf.numPages){n++;render()}};try{pdf=await pdfjsLib.getDocument('sample.pdf').promise;await render()}catch(e){status.textContent='Unable to load the preview PDF. Please refresh the page.'}</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fffaf6">
+<title>Written in Her Veins | Free Preview</title>
+<style>
+:root{color-scheme:light;--bg:#f7f2ed;--surface:#fffaf6;--soft:#eee2d5;--ink:#432d26;--muted:#72564a;--line:#e1d2c4;--accent:#684b3c;--accent-light:#f3e7dc;--shadow:#50372a28;--pad:clamp(8px,2vw,22px)}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+[hidden]{display:none!important}
+button,input,a{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,a{-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+header{padding:clamp(9px,1.6vh,16px) 16px 12px;padding-top:max(11px,env(safe-area-inset-top));text-align:center;background:linear-gradient(125deg,var(--soft),var(--surface) 65%);border-bottom:1px solid var(--line);position:relative}
+.eyebrow{font:650 10px/1.3 system-ui,sans-serif;color:var(--muted);letter-spacing:.18em;text-transform:uppercase;margin:0 0 4px}
+h1{font-weight:400;font-size:clamp(23px,3.2vw,35px);line-height:1.12;margin:0}
+.byline{margin:5px 0 0;color:var(--muted);font:13px/1.4 system-ui,sans-serif}
+#notice{font:12px/1.35 system-ui,sans-serif;color:var(--muted);margin:5px 0 0}
+#reader{min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;background:radial-gradient(ellipse at 50% 35%,var(--surface) 0,var(--bg) 70%);scrollbar-color:var(--line) transparent;scrollbar-width:thin}
+.page{min-height:100%;width:100%;display:grid;place-items:center;padding:var(--pad);position:relative}
+canvas{display:block;background:#fff;max-width:100%;height:auto;border:0;box-shadow:0 8px 32px var(--shadow),0 0 0 1px #00000012;border-radius:1px}
+.status{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;padding:20px;font:15px/1.5 system-ui,sans-serif;color:var(--muted)}
+.status span{display:block;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 20px;box-shadow:0 5px 18px var(--shadow)}
+.error{padding:24px;text-align:center;font:15px/1.6 system-ui,sans-serif;color:var(--ink)}
+.error a{color:var(--accent)}
+.reader-toolbar{background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 18px #00000008;padding:9px max(12px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));z-index:1}
+.toolbar-inner{display:grid;grid-template-columns:minmax(300px,1fr) auto;align-items:center;gap:16px;max-width:1000px;margin:auto}
+.nav-grid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;min-width:0}
+.turn{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--accent);border-radius:9px;min-height:44px;width:100%;background:var(--accent);color:white;cursor:pointer;font-size:14px;font-weight:650;white-space:nowrap;padding:7px 10px}
+.turn:hover:not(:disabled){filter:brightness(1.08)}
+.turn:disabled{opacity:.36;cursor:default}
+.turn .arrow{font-size:20px;line-height:1}
+.page-jump{display:flex;align-items:center;gap:5px;font:13px system-ui,sans-serif;color:var(--muted);white-space:nowrap}
+.page-jump input{width:45px;min-width:0;height:40px;text-align:center;font-weight:700;font-size:15px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink);padding:3px}
+.page-jump input::-webkit-inner-spin-button,.page-jump input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.page-jump input[type=number]{appearance:textfield;-moz-appearance:textfield}
+.view-mode{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--bg)}
+.view-mode button{background:transparent;color:var(--muted);border:0;border-radius:7px;min-height:36px;font-size:12px;font-weight:650;white-space:nowrap;padding:7px 11px;cursor:pointer}
+.view-mode button[aria-pressed=true]{background:var(--accent);color:white}
+.progress-row{display:flex;align-items:center;gap:10px;max-width:1000px;margin:7px auto 0}.progress-track{height:3px;flex:1;background:var(--line);border-radius:3px;overflow:hidden}.credit{font:10px/1.2 system-ui,sans-serif;color:var(--muted);white-space:nowrap}
+#progress{height:100%;width:0;background:var(--accent);border-radius:3px}
+.end{max-width:1000px;margin:8px auto 0;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;font:12px/1.4 system-ui,sans-serif;color:var(--muted);text-align:center}
+.end strong{color:var(--ink)}
+.download{display:inline-block;background:var(--accent-light);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 10px;font-size:12px;font-weight:650;text-decoration:none}
+.download:hover{border-color:var(--accent)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:640px){:root{--pad:6px}header{padding-bottom:8px}.eyebrow{font-size:9px}.byline{margin-top:4px;font-size:12px}#notice{font-size:11px;margin-top:3px}.reader-toolbar{padding-top:7px}.toolbar-inner{grid-template-columns:1fr;gap:6px}.nav-grid{gap:7px}.turn{min-height:42px;font-size:13px;padding:5px 8px}.page-jump{font-size:12px;gap:4px}.page-jump input{width:40px;height:38px;font-size:14px}.view-mode{justify-self:center}.view-mode button{min-height:30px;padding:4px 12px}.progress-row{margin-top:5px}.end{gap:6px;margin-top:6px;font-size:11px}.download{padding:5px 8px}}
+@media(max-width:360px){.turn{gap:4px;font-size:12px;padding:5px}.turn .arrow{font-size:17px}.page-jump .page-word{display:none}.reader-toolbar{padding-left:7px;padding-right:7px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <p class="eyebrow">Free book preview</p>
+  <h1>Written in Her Veins</h1>
+  <p class="byline">By Pollyanna Bruce</p>
+  <p id="notice">First 39 pages of the 381-page revised and expanded edition.</p>
+</header>
+<main id="reader" aria-label="Book preview reader">
+  <div class="page" id="page" aria-busy="true">
+    <canvas id="canvas" hidden role="img" aria-label="Book preview page"></canvas>
+    <div id="status" class="status" role="status"><span>Loading preview…</span></div>
+    <div id="error" class="error" hidden><p id="error-text"></p><a href="sample.pdf">Open the preview PDF instead</a></div>
+    <noscript><style>#status{display:none}</style><div class="error">Enable JavaScript or <a href="sample.pdf">open the preview PDF</a>.</div></noscript>
+  </div>
+</main>
+<footer class="reader-toolbar">
+  <div class="toolbar-inner">
+    <nav class="nav-grid" aria-label="Book page navigation">
+      <button id="prev" class="turn" type="button" disabled aria-label="Previous page"><span class="arrow" aria-hidden="true">←</span> Previous</button>
+      <form id="jump" class="page-jump" aria-label="Jump to a page">
+        <label class="page-word" for="number">Page</label><input id="number" type="number" inputmode="numeric" min="1" value="1" disabled aria-label="Page number"><span>of <span id="total">—</span></span>
+      </form>
+      <button id="next" class="turn" type="button" disabled aria-label="Next page">Next <span class="arrow" aria-hidden="true">→</span></button>
+    </nav>
+    <div class="view-mode" role="group" aria-label="Page size">
+      <button id="fit" type="button" aria-pressed="true">Full page</button>
+      <button id="width" type="button" aria-pressed="false">Fit width</button>
+    </div>
+  </div>
+  <div class="progress-row"><div class="progress-track" aria-hidden="true"><div id="progress"></div></div><span class="credit">© 2026 Ventsharm</span></div>
+  <span id="counter" class="sr-only" aria-live="polite">Loading preview</span>
+  <section id="end" class="end" hidden><strong>End of the free preview.</strong><span>The rest is available in the full edition on Amazon.</span><a class="download" href="sample.pdf" download="Written-Future-Free-Preview.pdf">Download preview PDF</a></section>
+</footer>
+<script type="module">
+const $ = id => document.getElementById(id);
+const reader = $('reader'), page = $('page'), canvas = $('canvas'), status = $('status'), notice = $('notice');
+const prev = $('prev'), next = $('next'), number = $('number'), total = $('total'), counter = $('counter'), progress = $('progress');
+const end = $('end'), fit = $('fit'), width = $('width'), error = $('error'), errorText = $('error-text');
+let pdf = null, n = 1, mode = 'page', busy = false, pending = false, resizeTimer = 0;
+
+function setControls() {
+  prev.disabled = !pdf || busy || n === 1;
+  next.disabled = !pdf || busy || n === pdf.numPages;
+  number.disabled = !pdf || busy;
+  if (pdf) {
+    number.max = pdf.numPages; number.value = n; total.textContent = pdf.numPages;
+    end.hidden = n !== pdf.numPages;
+  }
+}
+function fail(message) {
+  status.hidden = true;
+  error.hidden = false; errorText.textContent = message;
+}
+async function render() {
+  if (!pdf) return;
+  if (busy) { pending = true; return; }
+  busy = true; pending = false;
+  const requested = n;
+  setControls();
+  page.setAttribute('aria-busy', 'true');
+  status.querySelector('span').textContent = 'Loading page ' + requested + '…';
+  status.hidden = false; error.hidden = true;
+  try {
+    const pdfPage = await pdf.getPage(requested);
+    const base = pdfPage.getViewport({scale:1});
+    const style = getComputedStyle(page);
+    const availableWidth = Math.max(80, page.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
+    const availableHeight = Math.max(80, reader.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom));
+    const scale = mode === 'page' ? Math.min(availableWidth/base.width, availableHeight/base.height) : Math.min(availableWidth, 1100)/base.width;
+    const view = pdfPage.getViewport({scale});
+    const ratio = Math.min(window.devicePixelRatio || 1, 2.5, Math.sqrt(14000000/(view.width*view.height)));
+    const temp = document.createElement('canvas');
+    temp.width = Math.max(1, Math.round(view.width * ratio));
+    temp.height = Math.max(1, Math.round(view.height * ratio));
+    const ctx = temp.getContext('2d', {alpha:false});
+    await pdfPage.render({canvasContext:ctx, viewport:view, transform:[temp.width/view.width,0,0,temp.height/view.height,0,0]}).promise;
+    canvas.width = temp.width; canvas.height = temp.height;
+    canvas.style.width = Math.floor(view.width) + 'px'; canvas.style.height = 'auto';
+    canvas.getContext('2d', {alpha:false}).drawImage(temp,0,0);
+    canvas.setAttribute('aria-label', 'Book preview page ' + requested + ' of ' + pdf.numPages);
+    canvas.hidden = false;
+    counter.textContent = 'Page ' + requested + ' of ' + pdf.numPages;
+    progress.style.width = (requested/pdf.numPages*100) + '%';
+    status.hidden = true;
+  } catch (err) {
+    console.error('Preview page could not render', err);
+    canvas.hidden = true;
+    fail('Could not display this page. You can open the preview PDF instead.');
+  } finally {
+    busy = false;
+    page.setAttribute('aria-busy', 'false');
+    setControls();
+    if (pending) render();
+  }
+}
+function go(value) {
+  if (!pdf || busy) return;
+  const wanted = Math.max(1, Math.min(pdf.numPages, Math.trunc(Number(value))));
+  if (!Number.isFinite(wanted)) { number.value = n; return; }
+  if (wanted === n) { number.value = n; return; }
+  n = wanted; reader.scrollTo({top:0,behavior:'instant'}); render();
+}
+prev.addEventListener('click', () => go(n-1));
+next.addEventListener('click', () => go(n+1));
+$('jump').addEventListener('submit', e => {e.preventDefault(); if (number.value !== '') go(number.value); else number.value = n;});
+number.addEventListener('change', () => {if (number.value !== '') go(number.value); else number.value = n;});
+function changeMode(m) {
+  if (mode === m) return;
+  mode = m; fit.setAttribute('aria-pressed', String(mode === 'page')); width.setAttribute('aria-pressed', String(mode === 'width'));
+  reader.scrollTo({top:0,behavior:'instant'}); render();
+}
+fit.addEventListener('click', () => changeMode('page'));
+width.addEventListener('click', () => changeMode('width'));
+document.addEventListener('keydown', e => {
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowLeft') {e.preventDefault(); go(n-1);}
+  if (e.key === 'ArrowRight') {e.preventDefault(); go(n+1);}
+});
+function resize() {clearTimeout(resizeTimer); resizeTimer = setTimeout(() => render(), 120);}
+window.addEventListener('resize', resize, {passive:true});
+window.visualViewport?.addEventListener('resize', resize, {passive:true});
+try {
+  const pdfjsLib = await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs');
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
+  pdf = await pdfjsLib.getDocument('sample.pdf').promise;
+  notice.textContent = 'First ' + pdf.numPages + ' pages of the 381-page revised and expanded edition.';
+  await render();
+} catch (err) {
+  console.error('Preview PDF could not load', err);
+  page.setAttribute('aria-busy','false'); fail('Unable to load the preview. Please refresh or open the PDF directly.'); setControls();
+}
+</script>
+</body>
+</html>
