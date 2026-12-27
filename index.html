@@ -33,10 +33,7 @@ canvas{display:block;background:#fff;max-width:100%;height:auto;border:0;box-sha
 .turn:hover:not(:disabled){filter:brightness(1.08)}
 .turn:disabled{opacity:.36;cursor:default}
 .turn .arrow{font-size:20px;line-height:1}
-.page-jump{display:flex;align-items:center;gap:5px;font:13px system-ui,sans-serif;color:var(--muted);white-space:nowrap}
-.page-jump input{width:45px;min-width:0;height:40px;text-align:center;font-weight:700;font-size:15px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink);padding:3px}
-.page-jump input::-webkit-inner-spin-button,.page-jump input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.page-jump input[type=number]{appearance:textfield;-moz-appearance:textfield}
+.page-count{display:block;min-width:105px;text-align:center;font:600 14px/1.35 system-ui,sans-serif;color:var(--ink);white-space:nowrap}
 .view-mode{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--bg)}
 .view-mode button{background:transparent;color:var(--muted);border:0;border-radius:7px;min-height:36px;font-size:12px;font-weight:650;white-space:nowrap;padding:7px 11px;cursor:pointer}
 .view-mode button[aria-pressed=true]{background:var(--accent);color:white}
@@ -47,8 +44,8 @@ canvas{display:block;background:#fff;max-width:100%;height:auto;border:0;box-sha
 .download{display:inline-block;background:var(--accent-light);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 10px;font-size:12px;font-weight:650;text-decoration:none}
 .download:hover{border-color:var(--accent)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@media(max-width:640px){:root{--pad:6px}header{padding-bottom:8px}.eyebrow{font-size:9px}.byline{margin-top:4px;font-size:12px}#notice{font-size:11px;margin-top:3px}.reader-toolbar{padding-top:7px}.toolbar-inner{grid-template-columns:1fr;gap:6px}.nav-grid{gap:7px}.turn{min-height:42px;font-size:13px;padding:5px 8px}.page-jump{font-size:12px;gap:4px}.page-jump input{width:40px;height:38px;font-size:14px}.view-mode{justify-self:center}.view-mode button{min-height:30px;padding:4px 12px}.progress-row{margin-top:5px}.end{gap:6px;margin-top:6px;font-size:11px}.download{padding:5px 8px}}
-@media(max-width:360px){.turn{gap:4px;font-size:12px;padding:5px}.turn .arrow{font-size:17px}.page-jump .page-word{display:none}.reader-toolbar{padding-left:7px;padding-right:7px}}
+@media(max-width:640px){:root{--pad:6px}header{padding-bottom:8px}.eyebrow{font-size:9px}.byline{margin-top:4px;font-size:12px}#notice{font-size:11px;margin-top:3px}.reader-toolbar{padding-top:7px}.toolbar-inner{grid-template-columns:1fr;gap:6px}.nav-grid{gap:7px}.turn{min-height:42px;font-size:13px;padding:5px 8px}.page-count{font-size:12px;min-width:78px}.view-mode{justify-self:center}.view-mode button{min-height:30px;padding:4px 12px}.progress-row{margin-top:5px}.end{gap:6px;margin-top:6px;font-size:11px}.download{padding:5px 8px}}
+@media(max-width:360px){.turn{gap:4px;font-size:12px;padding:5px}.turn .arrow{font-size:17px}.page-count{min-width:70px}.reader-toolbar{padding-left:7px;padding-right:7px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
@@ -71,9 +68,7 @@ canvas{display:block;background:#fff;max-width:100%;height:auto;border:0;box-sha
   <div class="toolbar-inner">
     <nav class="nav-grid" aria-label="Book page navigation">
       <button id="prev" class="turn" type="button" disabled aria-label="Previous page"><span class="arrow" aria-hidden="true">←</span> Previous</button>
-      <form id="jump" class="page-jump" aria-label="Jump to a page">
-        <label class="page-word" for="number">Page</label><input id="number" type="number" inputmode="numeric" min="1" value="1" disabled aria-label="Page number"><span>of <span id="total">—</span></span>
-      </form>
+      <span id="counter" class="page-count" aria-live="polite">Loading…</span>
       <button id="next" class="turn" type="button" disabled aria-label="Next page">Next <span class="arrow" aria-hidden="true">→</span></button>
     </nav>
     <div class="view-mode" role="group" aria-label="Page size">
@@ -82,22 +77,19 @@ canvas{display:block;background:#fff;max-width:100%;height:auto;border:0;box-sha
     </div>
   </div>
   <div class="progress-row"><div class="progress-track" aria-hidden="true"><div id="progress"></div></div><span class="credit">© 2026 Ventsharm</span></div>
-  <span id="counter" class="sr-only" aria-live="polite">Loading preview</span>
   <section id="end" class="end" hidden><strong>End of the free preview.</strong><span>The rest is available in the full edition on Amazon.</span><a class="download" href="sample.pdf" download="Written-Future-Free-Preview.pdf">Download preview PDF</a></section>
 </footer>
 <script type="module">
 const $ = id => document.getElementById(id);
 const reader = $('reader'), page = $('page'), canvas = $('canvas'), status = $('status'), notice = $('notice');
-const prev = $('prev'), next = $('next'), number = $('number'), total = $('total'), counter = $('counter'), progress = $('progress');
+const prev = $('prev'), next = $('next'), counter = $('counter'), progress = $('progress');
 const end = $('end'), fit = $('fit'), width = $('width'), error = $('error'), errorText = $('error-text');
 let pdf = null, n = 1, mode = 'page', busy = false, pending = false, resizeTimer = 0;
 
 function setControls() {
   prev.disabled = !pdf || busy || n === 1;
   next.disabled = !pdf || busy || n === pdf.numPages;
-  number.disabled = !pdf || busy;
   if (pdf) {
-    number.max = pdf.numPages; number.value = n; total.textContent = pdf.numPages;
     end.hidden = n !== pdf.numPages;
   }
 }
@@ -150,14 +142,11 @@ async function render() {
 function go(value) {
   if (!pdf || busy) return;
   const wanted = Math.max(1, Math.min(pdf.numPages, Math.trunc(Number(value))));
-  if (!Number.isFinite(wanted)) { number.value = n; return; }
-  if (wanted === n) { number.value = n; return; }
+  if (!Number.isFinite(wanted) || wanted === n) return;
   n = wanted; reader.scrollTo({top:0,behavior:'instant'}); render();
 }
 prev.addEventListener('click', () => go(n-1));
 next.addEventListener('click', () => go(n+1));
-$('jump').addEventListener('submit', e => {e.preventDefault(); if (number.value !== '') go(number.value); else number.value = n;});
-number.addEventListener('change', () => {if (number.value !== '') go(number.value); else number.value = n;});
 function changeMode(m) {
   if (mode === m) return;
   mode = m; fit.setAttribute('aria-pressed', String(mode === 'page')); width.setAttribute('aria-pressed', String(mode === 'width'));
@@ -165,11 +154,6 @@ function changeMode(m) {
 }
 fit.addEventListener('click', () => changeMode('page'));
 width.addEventListener('click', () => changeMode('width'));
-document.addEventListener('keydown', e => {
-  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(e.target.tagName)) return;
-  if (e.key === 'ArrowLeft') {e.preventDefault(); go(n-1);}
-  if (e.key === 'ArrowRight') {e.preventDefault(); go(n+1);}
-});
 function resize() {clearTimeout(resizeTimer); resizeTimer = setTimeout(() => render(), 120);}
 window.addEventListener('resize', resize, {passive:true});
 window.visualViewport?.addEventListener('resize', resize, {passive:true});
