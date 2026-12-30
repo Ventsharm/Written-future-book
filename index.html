@@ -52,14 +52,26 @@ canvas{display:block;background:#fff;max-width:100%;height:auto;border:0;box-sha
 .rail.left{left:0}
 .rail.right{right:0}
 .bot{position:absolute;left:50%;width:min(clamp(58px,9vw,156px),94%,max(58px,calc(var(--travel) * .22)),calc(var(--travel) * .65));filter:drop-shadow(0 2px 2px #18242640);top:0;translate:-50% 0}
-.right .bot{scale:-1 1}
+.garden{position:absolute;inset:0 auto 0 50%;translate:-50% 0;height:100%;width:min(clamp(58px,9vw,156px),94%,max(58px,calc(var(--travel) * .22)),calc(var(--travel) * .65))}
+.right .garden,.right .bot{scale:-1 1}
 .rail.overlap{opacity:.75}
-.head{transform-origin:50px 43px;animation:peek 8.5s ease-in-out infinite}
-@keyframes peek{0%,33%,58%,100%{transform:none}40%,51%{transform:translate(5px,4px) rotate(26deg)}}
-.visor{transform-origin:72px 30px;animation:reveal 8.5s ease-in-out infinite}
-@keyframes reveal{0%,34%,57%,100%{transform:scaleX(0);opacity:0}40%,51%{transform:scaleX(1);opacity:1}}
-.eyes{transform-origin:50px 30px;animation:blink 8.5s infinite}
-@keyframes blink{0%,45%,48%,100%{transform:scaleY(1)}46.5%{transform:scaleY(.08)}}
+.head{transform-origin:50px 42px;animation:peek 8.5s ease-in-out infinite}
+@keyframes peek{
+  0%,30%,57%,100%{transform:none}
+  40%,47%{transform:translate(2px,1px) rotate(12deg)}
+}
+.helmet-panel{animation:turnPanel 8.5s ease-in-out infinite}
+@keyframes turnPanel{
+  0%,30%,57%,100%{transform:none}
+  40%,47%{transform:translateX(-14px)}
+}
+.visor{transform:translateX(22px);animation:glance 8.5s ease-in-out infinite}
+@keyframes glance{
+  0%,31%,56%,100%{transform:translateX(22px)}
+  40%,47%{transform:none}
+}
+.eyes{transform-origin:11px 11px;animation:blink 8.5s infinite}
+@keyframes blink{0%,42%,45%,100%{transform:none}43.5%{transform:scaleY(.1)}}
 @media(prefers-reduced-motion:reduce){
   .rail *{animation:none}
 
@@ -114,16 +126,19 @@ canvas{display:block;background:#fff;max-width:100%;height:auto;border:0;box-sha
             <path d="M27 50Q50 39 73 50L68 70Q50 81 32 70Z"/>
             <path d="M42 59H58M44 65H56" stroke-width="3"/>
             <g class="head">
-              <rect x="25" y="12" width="50" height="36" rx="15"/>
-              <path d="M33 37Q50 44 67 37" fill="none" stroke="#9ba4aa" stroke-width="2"/>
-              <g class="visor">
-                <rect x="32" y="19" width="40" height="22" rx="10" fill="#101318"/>
-                <g class="eyes" stroke="none">
-                  <rect x="41" y="24" width="6" height="12" rx="3"/>
-                  <rect x="58" y="24" width="6" height="12" rx="3"/>
-                </g>
+              <rect x="23" y="9" width="54" height="41" rx="17"/>
+              <path d="M28 36Q48 47 72 36Q66 49 50 48Q33 48 28 36" stroke="none" fill="#dbe2e8"/>
+              <g class="helmet-panel" stroke="#77858e" stroke-width="1.5">
+                <path d="M44 35H56M46 39H54"/>
               </g>
-              <circle cx="27" cy="31" r="5"/>
+              <svg x="54" y="15" width="21" height="28" overflow="hidden" stroke="none">
+                <g class="visor">
+                  <path d="M20 3Q4 -4 3 13Q3 29 18 25Q23 18 20 3" fill="#17222c"/>
+                  <rect class="eyes" x="10" y="5" width="5" height="10" rx="2.5"/>
+                  <ellipse cx="10" cy="19" rx="4.6" ry="3.2" fill="#ff9eb4"/>
+                </g>
+              </svg>
+              <circle cx="23" cy="30" r="3"/>
             </g>
           </g>
         </g>
@@ -263,24 +278,129 @@ try {
     });
   });
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const ns='http://www.w3.org/2000/svg';
+  // The fingers and petal follow the same arc until release.
+  function carry(ms) {
+    const t=ease(Math.min(1,Math.max(0,(ms-400)/1050)));
+    const v=1-t;
+    return {
+      x:40*v*v+2*3*t*v+39*t*t,
+      y:21*v*v+2*50*t*v+79*t*t,
+      angle:-55*t
+    };
+  }
+  function garden(rail) {
+    const flowers=document.createElementNS(ns,'svg');
+    const air=document.createElementNS(ns,'svg');
+    const side=rail===twin ? 1 : 0;
+    for(const layer of [flowers,air]){
+      layer.classList.add('garden');
+      layer.setAttribute('preserveAspectRatio','none');
+    }
+    rail.prepend(flowers);
+    rail.append(air);
+    const paint=name=>'url(#'+name+side+')';
+    function gradient(name,colors){
+      return '<radialGradient id="'+name+side+'" cx="68%" cy="27%" r="76%">'+colors.map((c,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+c+'"/>').join('')+'</radialGradient>';
+    }
+    const defs='<defs>'+gradient('blue',['#e4f6ff','#b4daff','#81b6ef','#5482bd'])+
+      gradient('snow',['#fff','#fffef7','#dae5f1','#b1c7e2'])+
+      gradient('gold',['#fff8b7','#ffcc53','#b66c1b','#76471c'])+
+      gradient('leaf',['#acc8a2','#639784','#547f74'])+'</defs>';
+    function bloom(x,y,r,white,pick=false){
+      let art='';
+      const number=pick?8:9;
+      for(let i=0;i<number;i++){
+        const angle=i*360/number;
+        art+='<g class="'+(pick&&!i?'pluck':'blade')+'" transform="rotate('+angle+') scale('+(1+.052*Math.sin(i*4))+',1)">'+
+        '<path d="M2 0C9 -4 18 -8 21 -4Q24 0 21 4C17 8 9 4 2 0" fill="'+paint(white?'snow':'blue')+'" stroke="#284379" stroke-opacity=".23" stroke-width=".5"/>'+
+        '<path d="M3 0Q15 1 21 -3Q18 6 3 0" fill="#fff" opacity=".36"/><path d="M4 0Q12 -5 17 -4M5 1Q11 4 17 4" fill="none" stroke="#234a87" stroke-width=".5" opacity=".28"/></g>';
+      }
+      art+='<circle r="4.6" fill="'+paint('gold')+'"/>';
+      for(let j=0;j<10;j++)art+='<circle transform="rotate('+36*j+')" cx="3.7" r=".75" fill="#ffe794"/>';
+      return '<g transform="translate('+x+' '+y+') scale('+r+' '+r*(pick?.94:.8)+')" style="filter:drop-shadow(0 .8px .8px #193e5926)">'+art+'</g>';
+    }
+    const leaf='<path d="M0 0Q6 -15 23 -19Q14 -5 0 0" fill="'+paint('leaf')+'"/><path d="M0 0Q8 -10 20 -17" fill="none" stroke="#e0f1cc" opacity=".55" stroke-width=".8"/>';
+    function sprig(x,y,i,pick){
+      const dir=pick||x<50?1:-1;
+      const white=!!((i+side)%2);
+      const r=pick?1.02:[.68,.83,.62,.78][i%4];
+      const stem=pick?72:63+12*Math.cos(i);
+      const branch=i%2?25:34;
+      return '<g transform="translate('+x+' '+y+') scale('+dir+' 1)"><g class="sprig" data-stop="'+(pick?i:-1)+'" data-base="'+stem+'">'+
+        '<path d="M-12 '+stem+'Q15 38 0 0M2 37Q9 19 '+branch+' 15" fill="none" stroke="#507869" stroke-width="1.25" stroke-linecap="round"/>'+
+        '<g transform="translate(-4 55) rotate(14)">'+leaf+'</g><g transform="translate(2 39) scale(-.86 .98)">'+leaf+'</g>'+
+        '<g transform="translate(12 24) rotate(-32) scale(.7)">'+leaf+'</g>'+
+        bloom(branch,15,.44+.12*(i%3),!white)+bloom(0,0,r,white,pick)+'</g></g>';
+    }
+    let lastHeight,buds,stems;
+    return (height,stops,clock,down,elapsed)=>{
+      if(height!==lastHeight){
+        lastHeight=height;
+        for(const layer of [flowers,air])layer.setAttribute('viewBox','0 0 100 '+height);
+        let art=defs;
+        for(let y=41+side*25,i=0;y<height-46;i++,y+=129+37*Math.sin(i*4+side)){
+          if(stops.some(stop=>Math.abs(stop.y-y)<92))continue;
+          art+=sprig(69+6*Math.sin(i+side),y,i+side,false);
+        }
+        flowers.innerHTML=art+stops.map((s,i)=>sprig(29,s.y,i,true)).join('');
+        stems=Array.from(flowers.querySelectorAll('.sprig'));
+        buds=Array.from(flowers.querySelectorAll('.pluck'));
+        air.innerHTML=buds.map(b=>b.outerHTML).join('');
+      }
+      const seconds=elapsed/1000;
+      stems.forEach((stem,i)=>{
+        const target=stops[+stem.dataset.stop];
+        const hold=target&&!down?Math.min(1,Math.max(0,(Math.abs(clock-target.at-540)-510)/550)):1;
+        const gust=4*Math.sin(seconds*1.65+i*2+side)+1.7*Math.sin(seconds*3.4+i);
+        stem.setAttribute('transform','rotate('+(reduced.matches?0:gust*hold)+' 0 '+stem.dataset.base+')');
+      });
+      buds.forEach((bud,i)=>{
+        const t=clock-stops[i].at;
+        const loose=air.children[i];
+        const regrow=down?Math.min(1,Math.max(0,(clock-2000-i*500)/1100)):0;
+        bud.style.opacity=reduced.matches||(!down&&t<400)?1:regrow;
+        loose.style.display=down||reduced.matches||t<400||t>4020?'none':'';
+        if(loose.style.display==='none')return;
+        const grip=carry(t);
+        const fall=Math.max(0,(t-1450)/1000);
+        const x=grip.x+11*Math.sin(fall*4)+fall*9;
+        const y=stops[i].y-21+grip.y+fall*fall*62+fall*9;
+        const rotation=grip.angle+fall*185;
+        loose.setAttribute('transform','translate('+x+' '+y+') rotate('+rotation+') scale(1.02 '+(.76+.199*Math.cos(fall*9))+') translate(-10.78 0)');
+        loose.style.opacity=String(Math.min(1,2.54-fall));
+      });
+    };
+  }
   const robots = Array.from(rails, rail => {
     const svg = rail.querySelector('svg');
     const limbs = Array.from(svg.querySelectorAll('.reach,.kick'), (group,i) => {
       const [outer,inner,joint,pad,detail] = group.children;
       const hand = i % 2 === 0;
       // A diagonal pair holds its position for the full pull.
-      return (step, pull, lift) => {
+      return (step, pull, lift, pick) => {
         const planted = (step + (i === 0 || i === 3 ? 0 : 1)) % 2 === 0;
         const swing = planted ? 0 : lift;
         const offset = (planted ? 1 : -1) * pull;
-        const x = (hand ? 17.5 : 32) - 5*swing;
-        const y = (hand ? 26 : 116) + offset;
+        let x = (hand ? 17.5 : 32) - 5*swing;
+        let y = (hand ? 26 : 116) + offset;
+        if(i===0 && pick) {
+          const reach=ease(Math.min(1,pick/400,(2300-pick)/400));
+          const grip=carry(pick<=1500 ? pick : 1500-(pick-1500)*1050/800);
+          x+=(grip.x-x)*reach;
+          y+=(grip.y-y)*reach;
+        }
         const ax = hand ? 35 : 40, ay = hand ? 56 : 79;
         // Solve the two rigid segments with the elbow or knee pointing out.
         const dx = x-ax, dy = y-ay;
         const len = hand ? 24 : 25;
         const bend = Math.sqrt(Math.max(0,len*len/(dx*dx+dy*dy)-.25)) * (hand ? 1 : -1);
-        const jx = ax+dx/2+dy*bend, jy = ay+dy/2-dx*bend;
+        let jx = ax+dx/2+dy*bend, jy = ay+dy/2-dx*bend;
+        if(i===0 && pick){
+          const fold=ease(Math.min(1,pick/400,(2300-pick)/400));
+          jx+=(11-jx)*fold;
+          jy+=(y*.48+27-jy)*fold;
+        }
         const path = 'M'+ax+' '+ay+'L'+jx+' '+jy+'L'+x+' '+y;
         outer.setAttribute('d',path);
         inner.setAttribute('d',path);
@@ -291,7 +411,10 @@ try {
         detail.setAttribute('transform',pose);
       };
     });
-    return {svg,limbs,body:svg.querySelector('.crawler'), back:svg.querySelector('.back')};
+    const arm=svg.querySelector('.reach');
+    const torso=svg.querySelector('.crawler');
+    torso.append(arm);
+    return {paint:garden(rail),svg,limbs,body:svg.querySelector('.crawler'), back:svg.querySelector('.back')};
   });
   let request, start;
   const ease = t => t*t*(3-2*t);
@@ -301,23 +424,37 @@ try {
     if (scale && !paper.hidden) {
       const distance = Math.max(0,rails[0].clientHeight-140*scale);
       const count = Math.max(2,2*Math.ceil(distance/(44*scale)));
-      const duration = count*440;
+      const height=rails[0].clientHeight/scale;
+      const stops=(count<6 ? [] : [.24,.73]).map((fraction,index)=>{
+        const stride=Math.round(count*fraction);
+        return {y:21+(count-stride)*distance/(scale*count),at:stride*440+2300*index};
+      });
+      const duration = count*440+2300*stops.length;
       const elapsed = now-start;
-      const trip = Math.floor(elapsed/(duration+900));
-      const time = elapsed % (duration+900);
-      const phase = Math.min(count,time/440);
+      const cycle=duration+count*440+1800;
+      const tick=elapsed%cycle;
+      const trip=Number(tick>=duration+900);
+      const time=tick-trip*(duration+900);
+      let walking=time, pick=0;
+      for(const stop of trip ? [] : stops){
+        const pause=Math.max(0,Math.min(2300,time-stop.at));
+        walking-=pause;
+        if(pause<2300) pick=Math.max(pick,pause);
+      }
+      const phase = Math.min(count,walking/440);
       const step = Math.min(count-1,Math.floor(phase));
       const u = ease(phase-step);
       const progress = reduced.matches ? .5 : (step+u)/count;
       const top = distance*(trip%2 ? progress : 1-progress);
-      const turn = ease(Math.max(0,(time-duration)/900));
+      const turn = ease(Math.max(0,(time-(trip ? count*440 : duration))/900));
       const angle = 180*(trip%2+turn);
       const size = 1-.32*Math.sin(Math.PI*turn);
       for (const robot of robots) {
+        robot.paint(height,stops,time,trip,elapsed);
         robot.svg.style.transform = 'translateY('+top+'px)';
         robot.body.setAttribute('transform','translate(50 70) rotate('+angle+') scale('+size+') translate(-50 -70)');
         robot.back.setAttribute('transform','rotate('+(step%2 ? -1 : 1)*(2-4*u)+' 50 65)');
-        robot.limbs.forEach(move => move(step,(u-.5)*distance/(count*scale),Math.sin(Math.PI*u)));
+        robot.limbs.forEach(move => move(step,(u-.5)*distance/(count*scale),Math.sin(Math.PI*u),pick));
       }
     }
     if (!reduced.matches) request = requestAnimationFrame(animate);
