@@ -76,9 +76,10 @@ canvas{display:block;background:#fff;max-width:100%;height:auto;border:0;box-sha
   .rail *{animation:none}
 
 }
-h1{display:flex;align-items:center;justify-content:center;gap:clamp(4px,1.1vw,14px)}
-.finial{width:clamp(35px,12vw,76px);height:auto;flex:none;margin-block:-.19em}
-.finial:last-child{transform:scaleX(-1)}
+h1{display:flex;align-items:center;justify-content:space-between;gap:5px;width:calc(100% + 16px);max-width:680px;margin-inline:auto}
+@media(max-width:712px){h1{margin-inline:-8px}}
+.finial{width:clamp(44px,16vw,98px);height:auto;flex:none;margin-block:-.33em}
+.finial:first-child{transform:scaleX(-1)}
 @media(max-width:380px){h1{font-size:clamp(17px,5.75vw,22px)}}
 </style>
 </head>
