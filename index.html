@@ -76,12 +76,45 @@ canvas{display:block;background:#fff;max-width:100%;height:auto;border:0;box-sha
   .rail *{animation:none}
 
 }
+h1{display:flex;align-items:center;justify-content:center;gap:clamp(4px,1.1vw,14px)}
+.finial{width:clamp(35px,12vw,76px);height:auto;flex:none;margin-block:-.19em}
+.finial:last-child{transform:scaleX(-1)}
+@media(max-width:380px){h1{font-size:clamp(17px,5.75vw,22px)}}
 </style>
 </head>
 <body>
 <header>
   <p class="eyebrow">Free book preview</p>
-  <h1>Written in Her Veins</h1>
+  <h1><svg class="finial" viewBox="0 0 120 80" aria-hidden="true">
+<defs>
+<linearGradient id="silk" x2="0" y2="1"><stop stop-color="#fff0e3"/><stop offset=".48" stop-color="#e68c97"/><stop offset="1" stop-color="#852345"/></linearGradient>
+<g id="outer" stroke="#913754" stroke-width=".85">
+<path fill="url(#silk)" d="M0 0C-8 -4 -30 -25 -13 -31Q-7 -35 1 -31Q20 -38 17 -22Q16 -9 0 0"/>
+<path d="M0 -3Q-5 -15 -3 -23M1 -4Q5 -16 4 -20" fill="none" opacity=".5"/></g>
+<g id="pollen"><path stroke="#ffd27b" d="M0 -4V-12"/><circle cy="-12" r="1.7" fill="#ffdf87"/></g>
+</defs>
+<g id="ornament">
+<path d="M4 46Q38 42 76 39M22 43Q36 29 39 17M29 43Q47 52 54 68" fill="none" stroke="#867447" stroke-width="1.7"/>
+<path fill="#47766a" d="M44 41Q28 23 7 29Q20 44 44 41M61 42Q42 56 18 56Q35 40 61 42M53 34Q37 19 50 3Q60 14 53 34"/>
+<path stroke="#c2d0a1" fill="none" d="M44 41L14 31M53 45L25 54M53 34L49 10"/>
+<g fill="#c99748"><circle cx="38" cy="17" r="3.6"/><circle cx="53" cy="67" r="3"/><circle cx="5" cy="46" r="2.5"/></g>
+<g transform="translate(79 40) rotate(-12)">
+<use href="#outer" transform="rotate(0)"/>
+<use href="#outer" transform="rotate(60)"/>
+<use href="#outer" transform="rotate(120)"/>
+<use href="#outer" transform="rotate(180)"/>
+<use href="#outer" transform="rotate(240)"/>
+<use href="#outer" transform="rotate(300)"/>
+<g transform="scale(.7)"><use href="#outer" transform="rotate(29)"/>
+<use href="#outer" transform="rotate(101)"/>
+<use href="#outer" transform="rotate(173)"/>
+<use href="#outer" transform="rotate(245)"/>
+<use href="#outer" transform="rotate(317)"/></g>
+<g transform="scale(.43)"><use href="#outer" transform="rotate(5)"/>
+<use href="#outer" transform="rotate(95)"/>
+<use href="#outer" transform="rotate(185)"/>
+<use href="#outer" transform="rotate(275)"/></g><path fill="#942f49" d="M-8 0Q0 -12 8 0Q2 12 -6 4Q7 3 2 -3Z"/>
+</g></g></svg><span>Written in Her Veins</span><svg class="finial" viewBox="0 0 120 80" aria-hidden="true"><use href="#ornament"/></svg></h1>
   <p class="byline">By Pollyanna Bruce</p>
   <p id="notice">First 39 pages of the 381-page revised and expanded edition.</p>
 </header>
