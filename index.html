@@ -47,6 +47,25 @@ canvas{display:block;background:#fff;max-width:100%;height:auto;border:0;box-sha
 @media(max-width:640px){:root{--pad:6px}header{padding-bottom:8px}.eyebrow{font-size:9px}.byline{margin-top:4px;font-size:12px}#notice{font-size:11px;margin-top:3px}.reader-toolbar{padding-top:7px}.toolbar-inner{grid-template-columns:1fr;gap:6px}.nav-grid{gap:7px}.turn{min-height:42px;font-size:13px;padding:5px 8px}.page-count{font-size:12px;min-width:78px}.view-mode{justify-self:center}.view-mode button{min-height:30px;padding:4px 12px}.progress-row{margin-top:5px}.end{gap:6px;margin-top:6px;font-size:11px}.download{padding:5px 8px}}
 @media(max-width:360px){.turn{gap:4px;font-size:12px;padding:5px}.turn .arrow{font-size:17px}.page-count{min-width:70px}.reader-toolbar{padding-left:7px;padding-right:7px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.rail{position:absolute;top:12px;bottom:12px;width:var(--margin,0px);overflow:hidden;pointer-events:none;container-type:size}
+.rail.left{left:0;--paint:#80d9ce}
+.rail.right{right:0;--paint:#c4adf6}
+.bot{display:none;position:absolute;left:50%;width:min(76px,78cqw,28cqh);filter:drop-shadow(0 3px 3px #263c3526);animation:climb 15s ease-in-out infinite alternate}
+.right .bot{scale:-1 1}
+@container (min-width:42px) and (min-height:140px){.bot{display:block}}
+@keyframes climb{from{top:100%;translate:-50% -100%}to{top:0;translate:-50% 0}}
+.stride{animation:step .74s ease-in-out infinite alternate}
+.reverse{animation-direction:alternate-reverse}
+@keyframes step{from{transform:translateY(-6px)}to{transform:translateY(6px)}}
+.eyes{transform-origin:50px 47px;animation:blink 5.2s infinite}
+@keyframes blink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.06)}}
+.shell{transform-origin:50px 60px;animation:sway .74s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){
+  .rail *{animation:none}
+  .bot{top:50%;translate:-50% -50%}
+}
 </style>
 </head>
 <body>
@@ -58,6 +77,40 @@ canvas{display:block;background:#fff;max-width:100%;height:auto;border:0;box-sha
 </header>
 <main id="reader" aria-label="Book preview reader">
   <div class="page" id="page" aria-busy="true">
+    <div class="rail left" aria-hidden="true">
+      <svg class="bot" viewBox="0 0 100 116" fill="var(--paint)" stroke="#314555" stroke-width="2.6" stroke-linecap="round">
+        <g class="stride">
+          <path d="M30 78L13 64V49M60 88L67 103" stroke-width="9" fill="none"/>
+          <rect x="5" y="37" width="16" height="22" rx="8"/>
+          <rect x="57" y="96" width="22" height="14" rx="7"/>
+        </g>
+        <g class="stride reverse">
+          <path d="M70 78L87 64V49M40 88L33 103" stroke-width="9" fill="none"/>
+          <rect x="79" y="37" width="16" height="22" rx="8"/>
+          <rect x="21" y="96" width="22" height="14" rx="7"/>
+        </g>
+        <g class="shell">
+          <rect x="28" y="60" width="44" height="35" rx="15"/>
+          <path d="M50 88C30 77 46 71 50 78C54 71 70 77 50 88" fill="#fff" stroke="none"/>
+          <path d="M50 24V10"/>
+          <circle cx="50" cy="9" r="6" fill="#ffbe69"/>
+          <rect x="14" y="18" width="72" height="53" rx="23"/>
+          <path d="M26 28Q31 22 43 22" stroke="white" opacity=".75"/>
+          <rect x="20" y="29" width="60" height="36" rx="17" fill="#fffaf1" stroke="none"/>
+          <g fill="#ff9295" stroke="none">
+            <ellipse cx="31" cy="54" rx="6" ry="3.6"/>
+            <ellipse cx="69" cy="54" rx="6" ry="3.6"/>
+          </g>
+          <g class="eyes" fill="#162332" stroke="none">
+            <ellipse cx="34" cy="46" rx="5.5" ry="7"/>
+            <ellipse cx="66" cy="46" rx="5.5" ry="7"/>
+            <circle cx="33" cy="44" r="2.4" fill="white"/>
+            <circle cx="65" cy="44" r="2.4" fill="white"/>
+          </g>
+          <path d="M45 51C46 58 54 58 55 51" fill="none"/>
+        </g>
+      </svg>
+    </div>
     <canvas id="canvas" hidden role="img" aria-label="Book preview page"></canvas>
     <div id="status" class="status" role="status"><span>Loading preview…</span></div>
     <div id="error" class="error" hidden><p id="error-text"></p><a href="sample.pdf">Open the preview PDF instead</a></div>
@@ -166,6 +219,21 @@ try {
 } catch (err) {
   console.error('Preview PDF could not load', err);
   page.setAttribute('aria-busy','false'); fail('Unable to load the preview. Please refresh or open the PDF directly.'); setControls();
+}
+</script>
+<script>
+{
+  const paper = document.getElementById('canvas');
+  const frame = paper.parentElement;
+  const twin = frame.querySelector('.rail').cloneNode(true);
+  twin.classList.replace('left','right');
+  frame.append(twin);
+  const measure = new ResizeObserver(() => {
+    const gap = paper.hidden ? 0 : Math.max(0, (frame.clientWidth - paper.offsetWidth) / 2);
+    frame.style.setProperty('--margin', Math.floor(gap) + 'px');
+  });
+  measure.observe(frame);
+  measure.observe(paper);
 }
 </script>
 </body>
