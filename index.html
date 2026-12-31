@@ -32,7 +32,7 @@ canvas{display:block;background:#fff;max-width:100%;height:auto;border:0;box-sha
 .error{padding:24px;text-align:center;font:15px/1.6 system-ui,sans-serif;color:var(--ink)}
 .error a{color:var(--accent)}
 .reader-toolbar{border-top:1px solid transparent;padding:9px max(12px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));z-index:1}
-.toolbar-inner{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px;max-width:1000px;margin:auto}
+.toolbar-inner{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:8px;max-width:1000px;margin:auto}
 .nav-grid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;min-width:0}
 .turn{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--accent);border-radius:9px;min-height:44px;width:100%;background:var(--accent);color:white;cursor:pointer;font-size:14px;font-weight:650;white-space:nowrap;padding:7px 10px}
 .turn:hover:not(:disabled){filter:brightness(1.08)}
@@ -87,11 +87,11 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:5px;width:c
 .finial:first-child{transform:scaleX(-1)}
 @media(max-width:380px){h1{font-size:clamp(17px,5.75vw,22px)}}
 
-.reader-options{display:flex;align-items:center;gap:10px}
+.reader-options{display:flex;justify-content:center;align-items:center;gap:10px}
 #animation{display:flex;align-items:center;gap:7px;min-height:40px;padding:0;border:0;background:none;color:var(--ink);font-size:12px;font-weight:600;cursor:pointer}
 #animation::after{content:"";width:38px;height:22px;border-radius:14px;background:radial-gradient(circle at 11px center,white 8px,transparent 8.5px),var(--muted)}
 #animation[aria-checked=true]::after{background:radial-gradient(circle at 27px center,white 8px,transparent 8.5px),var(--accent)}
-@media(min-width:641px){.reader-options{grid-column:1;grid-row:1}}
+
 @media(max-width:360px){.view-mode button{padding-inline:6px}#animation{gap:4px}}
 body:not(.robots-on) .rail{visibility:hidden}
 body:not(.robots-on) .bot *{animation:none}
